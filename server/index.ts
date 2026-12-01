@@ -1,0 +1,47 @@
+import { Hono } from "hono";
+import { logger } from "hono/logger";
+import { serveStatic } from "hono/bun";
+import { existsSync } from "node:fs";
+import { env, isProduction, CLIENT_DIST } from "./env";
+import { authGuard } from "./middleware/auth";
+import { healthRoute } from "./routes/health";
+
+const app = new Hono();
+
+if (!isProduction) {
+  app.use("*", logger());
+}
+
+// Auth gate for the API. Pass-through in single-user mode.
+app.use("/api/*", authGuard);
+
+// --- API routes -----------------------------------------------------------
+app.route("/api/health", healthRoute);
+
+// Unknown API routes must never fall through to the SPA.
+app.all("/api/*", (c) => c.json({ error: "not_found", message: `No API route for ${c.req.path}` }, 404));
+
+// --- Static SPA (production parity: one port serves API + client) ----------
+const hasClientBuild = existsSync(CLIENT_DIST);
+
+if (hasClientBuild) {
+  app.use("/assets/*", serveStatic({ root: CLIENT_DIST }));
+  app.get("/favicon.svg", serveStatic({ path: `${CLIENT_DIST}/favicon.svg` }));
+  // SPA fallback: any non-API GET renders the client shell.
+  app.get("*", serveStatic({ path: `${CLIENT_DIST}/index.html` }));
+} else {
+  console.log(`[server] ${CLIENT_DIST} not found — run \`bun run build\` for the SPA. API stays available.`);
+}
+
+app.notFound((c) => c.text("Not Found", 404));
+
+app.onError((err, c) => {
+  console.error("[server] unhandled error", err);
+  return c.json({ error: "internal_error", message: "Something went wrong" }, 500);
+});
+
+export default {
+  port: env.PORT,
+  fetch: app.fetch,
+  idleTimeout: 120,
+};
