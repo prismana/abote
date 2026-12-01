@@ -6,7 +6,7 @@
 - [x] Step 4: Exercise Mode, Timers & Audio Cues (`step4-exercise-mode.md`)
 - [x] Step 5: Stats Dashboard, Calendar & History (`step5-stats-page.md`)
 - [x] Step 6: Mobile UX Polish, PWA & JSON Backup (`step6-mobile-pwa-polish.md`)
-- [ ] Step 7: Docs, PIN Upscale Guide & Docker/VPS Deployment (`step7-docs-and-deploy.md`)
+- [x] Step 7: Docs, PIN Upscale Guide & Docker/VPS Deployment (`step7-docs-and-deploy.md`)
 
 ## Log
 
@@ -122,5 +122,23 @@ Verification:
 - PIN readiness on a second port (APP_PIN=1234): `/api/health` → `authMode:"pin"`, `/api/exercises` 401 without PIN, 200 with `x-app-pin`, 200 with `app_pin` cookie, `/api/auth/*` bypasses the guard, SPA still 200
 - `bun run typecheck` + `bun run build` — PASS
 - No real browser on this host, so Lighthouse/375px layout is verified structurally (manifest+icons served correctly, no fixed widths, dvh sheets, no <44px controls), not by pixel rendering
+
+### Step 7 — DONE (2026-12-01)
+
+Files created:
+- `Dockerfile` — multi-stage `oven/bun:1-alpine`: builder installs + `bun run build`; runner installs production deps, copies `server/`, `shared/`, `dist/client`, creates `/app/data`, exposes 3000, `HEALTHCHECK` on `/api/health`
+- `.dockerignore`, `docker-compose.yml` — `workout-app` service, `restart: unless-stopped`, `./data:/app/data`, `${APP_PORT:-3000}:3000`, env for PORT/DATABASE_PATH/APP_PIN/AUTH_SECRET, healthcheck
+- `README.md` — overview, stack, local setup, scripts table, phone-over-Wi-Fi instructions, layout, doc links
+- `docs/DEPLOYMENT.md` — Docker Compose, updates, Caddy, Nginx + Certbot, Cloudflare Tunnel, native systemd, SQLite backup (`.backup` + `VACUUM INTO` + cron retention) and restore, troubleshooting
+- `docs/APP_DOCS.md` — ASCII + Mermaid architecture, 6-table schema with relationships/indexes, full REST reference, exercise catalog rules, volume formula, timer/audio/wake-lock/autosave design
+- `docs/SECURITY_PIN_UPSCALE.md` — proxy-level protection (Caddy/Nginx/Cloudflare Access) plus the native PIN blueprint (hashed PIN, signed cookie, auth routes, rate limiter, keypad screen, 401 stub wiring, data-safe migration checklist)
+- `.env.example` — documented `APP_PORT` for Compose
+
+Verification:
+- `docker build -t workout-app:test .` — succeeded; container started, seeded 54 exercises + 4 routines into a fresh volume, `/api/health` 200, `/api/routines` + `/api/stats/summary` 200, `/` and `/stats` 200, healthcheck reached `healthy`, restart logged `[db] ready (54 exercises)` with no duplicate seed
+- `APP_PORT=8090 docker compose up -d --build` — build + start + healthy on 8090, then `compose down` clean
+- Production single-port parity re-verified on the host (3102, since 3000 is occupied by an unrelated local app): `/`, `/stats`, `/api/health` all 200
+- Docs scan: no TODO/FIXME/placeholder strings; every referenced script exists in `package.json`
+- `bun run typecheck` + `bun run build` — PASS
 
 
