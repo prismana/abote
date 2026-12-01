@@ -160,5 +160,64 @@ export interface StartSessionInput {
 }
 
 export interface ActiveSessionResponse {
-  session: WorkoutSession | null;
+  session: SessionDetail | null;
+}
+
+/** A set as stored on a session (client-editable during the workout). */
+export interface SessionSet {
+  id: number;
+  sessionId: number;
+  exerciseId: number;
+  exerciseOrder: number;
+  setNumber: number;
+  weightKg: number;
+  reps: number;
+  durationSec: number;
+  isCompleted: boolean;
+  completedAt: number | null;
+}
+
+/** Editable subset sent by PATCH /api/sessions/:id/sync. */
+export interface SessionSetInput {
+  exerciseId: number;
+  exerciseOrder: number;
+  setNumber: number;
+  weightKg: number;
+  reps: number;
+  durationSec: number;
+  isCompleted: boolean;
+}
+
+export interface SyncSessionInput {
+  sets: SessionSetInput[];
+}
+
+export interface FinishSessionInput {
+  notes?: string | null;
+}
+
+/** Last completed performance of the same exercise, for the Previous column. */
+export interface PreviousSet {
+  setNumber: number;
+  weightKg: number;
+  reps: number;
+  durationSec: number;
+}
+
+export interface SessionExercise {
+  exerciseId: number;
+  position: number;
+  exercise: Exercise;
+  targetSets: number;
+  targetReps: number | null;
+  targetDurationSec: number | null;
+  restSec: number;
+  sets: SessionSet[];
+  previousSets: PreviousSet[];
+}
+
+export interface SessionDetail extends WorkoutSession {
+  /** Rest target between exercises, snapshotted from the routine. */
+  defaultExerciseRestSec: number;
+  exercises: SessionExercise[];
 }

@@ -13,6 +13,7 @@ import {
 } from "../lib/api";
 import RoutineCard from "../components/RoutineCard";
 import RoutineEditorModal from "../components/RoutineEditorModal";
+import { unlockAudio } from "../lib/sound";
 
 export default function WorkoutPage() {
   const navigate = useNavigate();
@@ -50,6 +51,7 @@ export default function WorkoutPage() {
   }, [load]);
 
   const handleStart = async (routine: RoutineSummary) => {
+    unlockAudio(); // must happen inside the user gesture (iOS autoplay policy)
     setStartingId(routine.id);
     setError(null);
     try {

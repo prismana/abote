@@ -3,7 +3,7 @@
 - [x] Step 1: Project Setup & Architecture (`step1-setup.md`)
 - [x] Step 2: Database Schema & Exercise Seeding (`step2-database-and-seed.md`)
 - [x] Step 3: Workout Page & Custom Routine Builder (`step3-workout-page.md`)
-- [ ] Step 4: Exercise Mode, Timers & Audio Cues (`step4-exercise-mode.md`)
+- [x] Step 4: Exercise Mode, Timers & Audio Cues (`step4-exercise-mode.md`)
 - [ ] Step 5: Stats Dashboard, Calendar & History (`step5-stats-page.md`)
 - [ ] Step 6: Mobile UX Polish, PWA & JSON Backup (`step6-mobile-pwa-polish.md`)
 - [ ] Step 7: Docs, PIN Upscale Guide & Docker/VPS Deployment (`step7-docs-and-deploy.md`)
@@ -68,4 +68,22 @@ Verification:
 - UI smoke suite (40 checks, happy-dom rendering the production bundle at 375x812 against the live API): preset cards, editor, picker (search + category + equipment), save, reload persistence, edit/rename, duplicate, delete confirm/cancel, Start Routine -> `/exercise/:id`, nav hidden — all PASS
 - `bun run typecheck` + `bun run build` — PASS
 - Browser binary unavailable on this host (libnspr4 missing), so the 375px no-overflow criterion is verified structurally (no fixed widths, `overflow-x-auto` only on the picker tab strip), not by real layout
+
+### Step 4 — DONE (2026-12-01)
+
+Files created/modified:
+- `server/routes/sessions.ts` — prefill sets on start, `previousSets` from the last completed session, `GET /:id`, `PATCH /:id/sync` (set replace), `POST /:id/finish` (duration/volume/reps), `DELETE /:id` (discard); `defaultExerciseRestSec` in the detail payload
+- `client/src/lib/sound.ts` — Web Audio cues (unlock, set done, exercise done, timer finished + vibrate, workout fanfare) with a persistent mute flag and safe no-op fallback
+- `client/src/lib/format.ts` — `MM:SS`/`HH:MM:SS` clock, previous-set labels, kg formatting
+- `client/src/lib/sessionDraft.ts` — localStorage draft save/load/merge + set-input mapper
+- `client/src/components/RestTimerBar.tsx`, `FinishSessionModal.tsx`, `ConfirmSheet.tsx`
+- `client/src/pages/ExerciseModePage.tsx` — sticky header + elapsed clock, set table (Set/Previous/Kg/Reps-or-Sec/Done), hold timer, add/remove set, rest bar, finish + discard flows, wake lock, autosave/sync
+
+Verification:
+- Session API suite (33 checks): prefilled sets, sync edits/add/remove, finish totals (volume 2340kg, reps 148), double-finish guard (409), previousSets on the next run, timed plank targets, discard — all PASS
+- Exercise-mode UI suite (40 checks, happy-dom against the live API): wall-clock elapsed (session backdated 65s rendered `01:05`), value edits persisted through debounce + full refresh, done toggle → Set Rest, +15/-15/pause/resume/skip, exercise-complete → Next Exercise Rest, Add Set, hold countdown, finish modal → `/stats` with notes/totals, Previous column populated, discard confirm/cancel, mute toggle — all PASS
+- Step 3 UI suite re-run — still all PASS (no regressions)
+- `bun run typecheck` + `bun run build` — PASS
+- Zero-drift is structural: elapsed and rest derive from `Date.now()` timestamps re-read on a 250ms tick and on `visibilitychange`; nothing counts intervals. Audio cues ran without errors under a DOM with no `AudioContext` (guarded no-op).
+
 

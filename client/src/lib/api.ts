@@ -3,11 +3,13 @@ import type {
   ApiErrorBody,
   CreateRoutineInput,
   Exercise,
+  FinishSessionInput,
   HealthResponse,
   RoutineDetail,
   RoutineSummary,
+  SessionDetail,
+  SessionSetInput,
   UpdateRoutineInput,
-  WorkoutSession,
 } from "@shared/types";
 
 const API_BASE = "/api";
@@ -115,6 +117,25 @@ export function getActiveSession(): Promise<ActiveSessionResponse> {
   return api.get<ActiveSessionResponse>("/sessions/active");
 }
 
-export function startSession(routineId: number): Promise<{ session: WorkoutSession }> {
-  return api.post<{ session: WorkoutSession }>("/sessions", { routineId });
+export function startSession(routineId: number): Promise<{ session: SessionDetail }> {
+  return api.post<{ session: SessionDetail }>("/sessions", { routineId });
+}
+
+export function getSession(id: number): Promise<{ session: SessionDetail }> {
+  return api.get<{ session: SessionDetail }>(`/sessions/${id}`);
+}
+
+export function syncSession(id: number, sets: SessionSetInput[]): Promise<{ ok: boolean; savedAt: number }> {
+  return request<{ ok: boolean; savedAt: number }>(`/sessions/${id}/sync`, {
+    method: "PATCH",
+    body: JSON.stringify({ sets }),
+  });
+}
+
+export function finishSession(id: number, input: FinishSessionInput): Promise<{ session: SessionDetail; completedSets: number }> {
+  return api.post<{ session: SessionDetail; completedSets: number }>(`/sessions/${id}/finish`, input);
+}
+
+export function discardSession(id: number): Promise<{ ok: boolean }> {
+  return api.delete<{ ok: boolean }>(`/sessions/${id}`);
 }
