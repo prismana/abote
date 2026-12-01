@@ -4,7 +4,7 @@
 - [x] Step 2: Database Schema & Exercise Seeding (`step2-database-and-seed.md`)
 - [x] Step 3: Workout Page & Custom Routine Builder (`step3-workout-page.md`)
 - [x] Step 4: Exercise Mode, Timers & Audio Cues (`step4-exercise-mode.md`)
-- [ ] Step 5: Stats Dashboard, Calendar & History (`step5-stats-page.md`)
+- [x] Step 5: Stats Dashboard, Calendar & History (`step5-stats-page.md`)
 - [ ] Step 6: Mobile UX Polish, PWA & JSON Backup (`step6-mobile-pwa-polish.md`)
 - [ ] Step 7: Docs, PIN Upscale Guide & Docker/VPS Deployment (`step7-docs-and-deploy.md`)
 
@@ -85,5 +85,21 @@ Verification:
 - Step 3 UI suite re-run — still all PASS (no regressions)
 - `bun run typecheck` + `bun run build` — PASS
 - Zero-drift is structural: elapsed and rest derive from `Date.now()` timestamps re-read on a 250ms tick and on `visibilitychange`; nothing counts intervals. Audio cues ran without errors under a DOM with no `AudioContext` (guarded no-op).
+
+### Step 5 — DONE (2026-12-01)
+
+Files created/modified:
+- `server/routes/stats.ts` — `GET /api/stats/summary` (week/month/all, Mon-start week, 7-day strip, streak), `/calendar` (month map by local date), `/history` (paginated, date filter, per-exercise summaries + best set), `/history/:sessionId` (full breakdown); timezone handled from the client's `tzOffset`
+- `shared/types.ts` — StatsSummary/StatsDayCell/CalendarResponse/HistoryItem/HistoryResponse
+- `client/src/lib/api.ts` — stats wrappers that send `tzOffset`
+- `client/src/lib/date.ts` — duration/volume formatting, Monday-first month grid, month shifting
+- `client/src/components/WorkoutCalendar.tsx`, `WorkoutHistoryList.tsx`, `WorkoutDetailSheet.tsx`
+- `client/src/pages/StatsPage.tsx` — range toggle, 2x2 KPI tiles, 7-day strip, calendar with date filter, history feed with load-more, detail sheet with best-set highlight + delete
+
+Verification:
+- Stats API suite (39 checks): week/month/all totals, discarded excluded, 7-day strip + streak, calendar aggregation, history pagination/date filter/best set, detail 404s, delete removes log, UTC+7 vs UTC date placement — all PASS
+- Stats UI suite (23 checks): tiles update across ranges (4 → 3 → 5 workouts), calendar dot counts, date filter narrows the feed and clears, month prev/Today, detail sheet set-by-set + best + notes, delete log refreshes totals, empty state CTA → `/` — all PASS
+- `bun run typecheck` + `bun run build` — PASS
+- Note: an invalid `date` (e.g. 2026-13-01) initially returned 200 because `new Date(Date.UTC(2026,12,1))` rolls over; now rejected with 400 after validating month/day and round-tripping the date.
 
 

@@ -221,3 +221,64 @@ export interface SessionDetail extends WorkoutSession {
   defaultExerciseRestSec: number;
   exercises: SessionExercise[];
 }
+
+// --- Stats ----------------------------------------------------------------
+
+export type StatsRange = "week" | "month" | "all";
+
+export interface StatsDayCell {
+  /** Local YYYY-MM-DD. */
+  date: string;
+  label: string;
+  hasWorkout: boolean;
+  sessionCount: number;
+}
+
+export interface StatsSummary {
+  range: StatsRange;
+  workoutsCount: number;
+  totalDurationSec: number;
+  totalVolumeKg: number;
+  totalReps: number;
+  activeDaysThisWeek: number;
+  streakWeeks: number;
+  currentWeekDays: StatsDayCell[];
+}
+
+export interface CalendarDayEntry {
+  date: string;
+  sessionIds: number[];
+  totalDurationSec: number;
+  totalVolumeKg: number;
+  routineNames: string[];
+}
+
+export interface CalendarResponse {
+  year: number;
+  month: number;
+  days: CalendarDayEntry[];
+}
+
+export interface HistoryExerciseSummary {
+  exerciseId: number;
+  name: string;
+  trackingType: TrackingType;
+  completedSets: number;
+  totalReps: number;
+  maxWeightKg: number;
+  bestSetLabel: string;
+}
+
+export interface HistoryItem extends WorkoutSession {
+  completedSets: number;
+  totalSets: number;
+  exercises: HistoryExerciseSummary[];
+}
+
+export interface HistoryResponse {
+  sessions: HistoryItem[];
+  total: number;
+  hasMore: boolean;
+  limit: number;
+  offset: number;
+}

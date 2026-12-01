@@ -1,14 +1,18 @@
 import type {
   ActiveSessionResponse,
   ApiErrorBody,
+  CalendarResponse,
   CreateRoutineInput,
   Exercise,
   FinishSessionInput,
   HealthResponse,
+  HistoryResponse,
   RoutineDetail,
   RoutineSummary,
   SessionDetail,
   SessionSetInput,
+  StatsRange,
+  StatsSummary,
   UpdateRoutineInput,
 } from "@shared/types";
 
@@ -138,4 +142,40 @@ export function finishSession(id: number, input: FinishSessionInput): Promise<{ 
 
 export function discardSession(id: number): Promise<{ ok: boolean }> {
   return api.delete<{ ok: boolean }>(`/sessions/${id}`);
+}
+
+export interface HistoryQuery {
+  date?: string;
+  limit?: number;
+  offset?: number;
+}
+
+function withTz(params: URLSearchParams): string {
+  params.set("tzOffset", String(new Date().getTimezoneOffset()));
+  return params.toString();
+}
+
+export function getStatsSummary(range: StatsRange): Promise<StatsSummary> {
+  const params = new URLSearchParams();
+  params.set("range", range);
+  return api.get<StatsSummary>(`/stats/summary?${withTz(params)}`);
+}
+
+export function getCalendar(year: number, month: number): Promise<CalendarResponse> {
+  const params = new URLSearchParams();
+  params.set("year", String(year));
+  params.set("month", String(month));
+  return api.get<CalendarResponse>(`/stats/calendar?${withTz(params)}`);
+}
+
+export function getHistory(query: HistoryQuery = {}): Promise<HistoryResponse> {
+  const params = new URLSearchParams();
+  if (query.date) params.set("date", query.date);
+  params.set("limit", String(query.limit ?? 20));
+  params.set("offset", String(query.offset ?? 0));
+  return api.get<HistoryResponse>(`/stats/history?${withTz(params)}`);
+}
+
+export function getHistoryDetail(sessionId: number): Promise<{ session: SessionDetail }> {
+  return api.get<{ session: SessionDetail }>(`/stats/history/${sessionId}`);
 }
