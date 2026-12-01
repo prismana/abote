@@ -3,8 +3,12 @@ import { logger } from "hono/logger";
 import { serveStatic } from "hono/bun";
 import { existsSync } from "node:fs";
 import { env, isProduction, CLIENT_DIST } from "./env";
+import { initDatabase } from "./db/init";
 import { authGuard } from "./middleware/auth";
 import { healthRoute } from "./routes/health";
+
+// Create data/, apply migrations, seed the exercise library when empty.
+initDatabase();
 
 const app = new Hono();
 

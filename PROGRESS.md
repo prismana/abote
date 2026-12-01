@@ -1,7 +1,7 @@
 # Build Progress
 
 - [x] Step 1: Project Setup & Architecture (`step1-setup.md`)
-- [ ] Step 2: Database Schema & Exercise Seeding (`step2-database-and-seed.md`)
+- [x] Step 2: Database Schema & Exercise Seeding (`step2-database-and-seed.md`)
 - [ ] Step 3: Workout Page & Custom Routine Builder (`step3-workout-page.md`)
 - [ ] Step 4: Exercise Mode, Timers & Audio Cues (`step4-exercise-mode.md`)
 - [ ] Step 5: Stats Dashboard, Calendar & History (`step5-stats-page.md`)
@@ -29,3 +29,24 @@ Verification:
 - `GET /api/health` — 200 `{"status":"ok","authMode":"single-user","timestamp":...}` (tested on PORT=3100; 3000 is occupied by an unrelated local service on this host)
 - `/` → 200 HTML, `/stats` → 200 HTML (SPA fallback), `/api/unknown` → 404 JSON, `/assets/*` → 200
 - DOM smoke render (happy-dom against the built bundle, 375px viewport): app shell renders, Workout↔Stats tab switching works, `/exercise/:sessionId` hides the bottom nav
+
+### Step 2 — DONE (2026-12-01)
+
+Files created:
+- `server/db/schema.ts` — 6 tables (exercises, routines, routine_exercises, workout_sessions, workout_sets, app_settings) with FKs, indexes, enum-typed columns
+- `server/db/index.ts` — `bun:sqlite` connection, WAL + `foreign_keys = ON` + busy timeout, `data/` auto-created
+- `server/db/migrations/0000_*.sql` — drizzle-kit generated migration
+- `server/db/migrate.ts`, `server/db/seed.ts`, `server/db/init.ts`
+- `server/index.ts` — calls `initDatabase()` on boot (migrate + seed when empty)
+- `shared/types.ts` — DTOs aligned to the schema
+
+Verification:
+- `bun run db:migrate && bun run db:seed` — creates `data/workout.db` cleanly
+- Two consecutive `db:seed` runs — `exercises=54`, `routines=4` both times (idempotent, 0 duplicate slugs/positions)
+- Category counts: legs=19, abs=11, upper_body=19, back=5
+- Difficulty monotonic Easy->Hard inside every category: 0 violations
+- `PRAGMA journal_mode` = wal, `foreign_key_check` = no rows
+- Fresh-DB server boot: auto-migrated + seeded (54/4), `/api/health` 200
+- `bun run typecheck` — 0 errors
+
+Spec note: the step-2 list places Push-Ups (diff 2) after Overhead Press (diff 3), and the legs preset places Standing Calf Raise DB (diff 2) after Romanian Deadlift (diff 3). Both conflict with the "strict Easy -> Hard" rule; kept all exercises/difficulties, reordered so difficulty never decreases.

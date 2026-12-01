@@ -18,35 +18,49 @@ export interface ApiErrorBody {
   details?: unknown;
 }
 
+export type ExerciseCategory = "legs" | "abs" | "upper_body" | "back";
+
 export type MuscleGroup =
   | "chest"
   | "back"
   | "lats"
   | "traps"
+  | "rear_delts"
+  | "upper_back"
   | "shoulders"
   | "biceps"
   | "triceps"
-  | "forearms"
   | "quadriceps"
   | "hamstrings"
   | "glutes"
   | "calves"
   | "core"
-  | "full_body";
+  | "abs"
+  | "obliques"
+  | "lower_abs";
 
-export type Equipment = "dumbbell" | "bodyweight" | "barbell" | "machine" | "other";
+export type Equipment = "dumbbell" | "bodyweight";
 
-/** An exercise definition (seeded catalog or user-created). */
+export type TrackingType = "weight_reps" | "reps_only" | "duration_sec";
+
+export type RoutineCategory = ExerciseCategory | "custom";
+
 export interface Exercise {
   id: number;
+  slug: string;
   name: string;
+  category: ExerciseCategory;
   muscleGroup: MuscleGroup;
   equipment: Equipment;
-  isCustom: boolean;
+  trackingType: TrackingType;
+  /** 1 = Easy, 2 = Medium, 3 = Hard. */
+  difficultyRank: number;
+  /** Strict Easy -> Hard ordering within a category. */
+  sortOrder: number;
+  defaultRestSec: number;
   createdAt: number;
 }
 
-/** One *planned* entry inside a routine template. */
 export interface RoutineExercise {
   id: number;
   routineId: number;
@@ -54,44 +68,51 @@ export interface RoutineExercise {
   position: number;
   targetSets: number;
   targetReps: number | null;
-  targetWeight: number | null;
   targetDurationSec: number | null;
   restSec: number;
 }
 
-/** A reusable workout template. */
 export interface Routine {
   id: number;
+  slug: string | null;
   name: string;
-  notes: string | null;
+  description: string | null;
+  category: RoutineCategory | null;
+  isPreset: boolean;
+  defaultExerciseRestSec: number;
   createdAt: number;
-  exercises: RoutineExercise[];
+  updatedAt: number;
 }
 
-export type SessionStatus = "active" | "completed" | "abandoned";
+/** Routine plus its ordered exercise entries (list/detail API shape). */
+export interface RoutineWithExercises extends Routine {
+  exercises: Array<RoutineExercise & { exercise: Exercise }>;
+}
 
-/** A logged workout session. */
+export type SessionStatus = "in_progress" | "completed" | "discarded";
+
 export interface WorkoutSession {
   id: number;
   routineId: number | null;
-  name: string;
+  routineName: string;
   status: SessionStatus;
   startedAt: number;
   finishedAt: number | null;
+  durationSec: number;
+  totalVolumeKg: number;
+  totalReps: number;
   notes: string | null;
 }
 
-/** A single performed set inside a session. */
 export interface WorkoutSet {
   id: number;
   sessionId: number;
   exerciseId: number;
-  position: number;
+  exerciseOrder: number;
   setNumber: number;
-  weight: number | null;
-  reps: number | null;
-  durationSec: number | null;
-  restSec: number | null;
-  completed: boolean;
+  weightKg: number;
+  reps: number;
+  durationSec: number;
+  isCompleted: boolean;
   completedAt: number | null;
 }
