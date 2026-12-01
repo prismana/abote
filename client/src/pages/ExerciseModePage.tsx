@@ -17,7 +17,8 @@ import type { SessionDetail, SessionExercise } from "@shared/types";
 import { discardSession, finishSession, getSession, syncSession } from "../lib/api";
 import { formatClock, previousLabel } from "../lib/format";
 import { applyDraft, clearDraft, loadDraft, saveDraft, toSetInputs } from "../lib/sessionDraft";
-import { isMuted, playExerciseDone, playSetDone, playTimerFinished, playWorkoutFinished, toggleMuted } from "../lib/sound";
+import { isMuted, haptic, playExerciseDone, playSetDone, playTimerFinished, playWorkoutFinished, toggleMuted } from "../lib/sound";
+import { toast } from "../lib/toast";
 import { CATEGORY_LABELS, difficultyLabel, EQUIPMENT_LABELS } from "../lib/labels";
 import ConfirmSheet from "../components/ConfirmSheet";
 import FinishSessionModal from "../components/FinishSessionModal";
@@ -132,7 +133,10 @@ export default function ExerciseModePage() {
       if (!latest || latest.status !== "in_progress") return;
       syncSession(latest.id, toSetInputs(latest))
         .then(() => setSaveState("saved"))
-        .catch(() => setSaveState("error"));
+        .catch(() => {
+          setSaveState("error");
+          toast.error("Couldn't sync — progress saved on this device");
+        });
     }, 500);
 
     return () => clearTimeout(timer);
@@ -266,9 +270,11 @@ export default function ExerciseModePage() {
       ),
     }));
 
-    if (nextCompleted) afterSetCompleted(entry, setNumber);
+    if (nextCompleted) {
+      haptic(12);
+      afterSetCompleted(entry, setNumber);
+    }
   };
-
   const addSet = (entry: SessionExercise) => {
     const last = entry.sets[entry.sets.length - 1];
     const nextNumber = (last?.setNumber ?? entry.sets.length) + 1;
@@ -346,6 +352,8 @@ export default function ExerciseModePage() {
       await finishSession(current.id, { notes: notes.trim() || null });
       clearDraft(current.id);
       playWorkoutFinished();
+      haptic(30);
+      toast.success("Workout saved");
       navigate("/stats", { replace: true });
     } catch (err: unknown) {
       setError(err instanceof Error ? err.message : "Could not finish the session");
@@ -360,6 +368,7 @@ export default function ExerciseModePage() {
     try {
       await discardSession(current.id);
       clearDraft(current.id);
+      toast.info("Workout discarded");
       navigate("/", { replace: true });
     } catch (err: unknown) {
       setError(err instanceof Error ? err.message : "Could not discard the session");
@@ -417,6 +426,7 @@ export default function ExerciseModePage() {
           <button
             type="button"
             onClick={() => {
+              haptic(12);
               setMutedState(toggleMuted());
             }}
             className="touch-target flex size-11 items-center justify-center rounded-xl text-text-muted"
@@ -444,7 +454,7 @@ export default function ExerciseModePage() {
           <button
             type="button"
             onClick={() => startRest("set", session.defaultExerciseRestSec)}
-            className="flex min-h-9 items-center gap-1 rounded-lg bg-surface-muted px-2 text-[10px] font-semibold text-text-muted"
+            className="flex min-h-11 items-center gap-1 rounded-lg bg-surface-muted px-2 text-[10px] font-semibold text-text-muted"
             aria-label="Start manual rest timer"
           >
             <Timer size={13} /> Rest
@@ -572,7 +582,7 @@ export default function ExerciseModePage() {
                   type="button"
                   onClick={() => addSet(entry)}
                   disabled={!isActive}
-                  className="flex min-h-10 flex-1 items-center justify-center gap-1 rounded-lg bg-surface-muted text-[11px] font-semibold text-text-muted disabled:opacity-40"
+                  className="flex min-h-11 flex-1 items-center justify-center gap-1 rounded-lg bg-surface-muted text-[11px] font-semibold text-text-muted disabled:opacity-40"
                 >
                   <Plus size={14} /> Add Set
                 </button>
@@ -581,7 +591,7 @@ export default function ExerciseModePage() {
                     type="button"
                     onClick={() => removeLastSet(entry)}
                     disabled={!isActive}
-                    className="flex min-h-10 items-center justify-center gap-1 rounded-lg bg-red-500/10 px-3 text-[11px] font-semibold text-red-400 disabled:opacity-40"
+                    className="flex min-h-11 items-center justify-center gap-1 rounded-lg bg-red-500/10 px-3 text-[11px] font-semibold text-red-400 disabled:opacity-40"
                     aria-label={`Remove last set of ${entry.exercise.name}`}
                   >
                     <Trash2 size={14} /> Remove

@@ -40,7 +40,7 @@ export default function WorkoutHistoryList({
       <div className="rounded-2xl border border-dashed border-border-subtle p-6 text-center">
         <p className="text-sm text-text-muted">{dateFilter ? "No workout logged on this date." : "No workouts logged yet."}</p>
         {dateFilter && (
-          <button type="button" onClick={onClearDate} className="mt-2 min-h-10 rounded-lg bg-surface-muted px-3 text-xs font-semibold text-accent">
+          <button type="button" onClick={onClearDate} className="mt-2 min-h-11 rounded-lg bg-surface-muted px-3 text-xs font-semibold text-accent">
             Clear date filter
           </button>
         )}

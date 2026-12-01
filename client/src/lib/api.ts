@@ -4,6 +4,7 @@ import type {
   CalendarResponse,
   CreateRoutineInput,
   Exercise,
+  ExportSnapshot,
   FinishSessionInput,
   HealthResponse,
   HistoryResponse,
@@ -17,6 +18,21 @@ import type {
 } from "@shared/types";
 
 const API_BASE = "/api";
+
+/**
+ * PIN-upscale hook (future feature, disabled for v1 single-user mode).
+ * When APP_PIN is configured the server's authGuard answers 401; flip this to
+ * true in the same change that adds the `/unlock` screen.
+ */
+const PIN_MODE_ENABLED = false;
+const UNLOCK_PATH = "/unlock";
+
+function handleUnauthorized(): void {
+  if (!PIN_MODE_ENABLED) return;
+  if (typeof window === "undefined") return;
+  if (window.location.pathname.startsWith(UNLOCK_PATH)) return;
+  window.location.assign(UNLOCK_PATH);
+}
 
 export class ApiError extends Error {
   readonly status: number;
@@ -37,6 +53,7 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
   });
 
   if (!response.ok) {
+    if (response.status === 401) handleUnauthorized();
     let body: ApiErrorBody | null = null;
     try {
       body = (await response.json()) as ApiErrorBody;
@@ -178,4 +195,8 @@ export function getHistory(query: HistoryQuery = {}): Promise<HistoryResponse> {
 
 export function getHistoryDetail(sessionId: number): Promise<{ session: SessionDetail }> {
   return api.get<{ session: SessionDetail }>(`/stats/history/${sessionId}`);
+}
+
+export function getExportSnapshot(): Promise<ExportSnapshot> {
+  return api.get<ExportSnapshot>("/export");
 }

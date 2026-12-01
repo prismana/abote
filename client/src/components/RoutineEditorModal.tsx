@@ -271,7 +271,7 @@ export default function RoutineEditorModal({ open, initial, exercises, onClose, 
                       aria-label={`Move ${entry.name} up`}
                       onClick={() => move(index, -1)}
                       disabled={index === 0}
-                      className="flex size-9 items-center justify-center rounded-lg text-text-muted disabled:opacity-25"
+                      className="flex size-11 items-center justify-center rounded-lg text-text-muted disabled:opacity-25"
                     >
                       <ArrowUp size={15} />
                     </button>
@@ -280,7 +280,7 @@ export default function RoutineEditorModal({ open, initial, exercises, onClose, 
                       aria-label={`Move ${entry.name} down`}
                       onClick={() => move(index, 1)}
                       disabled={index === entries.length - 1}
-                      className="flex size-9 items-center justify-center rounded-lg text-text-muted disabled:opacity-25"
+                      className="flex size-11 items-center justify-center rounded-lg text-text-muted disabled:opacity-25"
                     >
                       <ArrowDown size={15} />
                     </button>
@@ -288,7 +288,7 @@ export default function RoutineEditorModal({ open, initial, exercises, onClose, 
                       type="button"
                       aria-label={`Remove ${entry.name}`}
                       onClick={() => remove(index)}
-                      className="flex size-9 items-center justify-center rounded-lg text-red-400"
+                      className="flex size-11 items-center justify-center rounded-lg text-red-400"
                     >
                       <X size={15} />
                     </button>

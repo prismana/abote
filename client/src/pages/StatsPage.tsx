@@ -1,9 +1,12 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { BarChart3, Clock, Dumbbell, Flame, Loader2, Play, TrendingUp } from "lucide-react";
+import { BarChart3, Clock, Download, Dumbbell, Flame, Loader2, Play, TrendingUp } from "lucide-react";
 import type { CalendarDayEntry, HistoryItem, SessionDetail, StatsRange, StatsSummary } from "@shared/types";
-import { discardSession, getCalendar, getHistory, getHistoryDetail, getStatsSummary } from "../lib/api";
+import { discardSession, getCalendar, getExportSnapshot, getHistory, getHistoryDetail, getStatsSummary } from "../lib/api";
 import { formatDurationHuman, formatNumber, monthLabel, shiftMonth } from "../lib/date";
+import { backupFilename, downloadJson } from "../lib/download";
+import { haptic } from "../lib/sound";
+import { toast } from "../lib/toast";
 import WorkoutCalendar from "../components/WorkoutCalendar";
 import WorkoutHistoryList from "../components/WorkoutHistoryList";
 import WorkoutDetailSheet from "../components/WorkoutDetailSheet";
@@ -41,6 +44,7 @@ export default function StatsPage() {
   const [detailSession, setDetailSession] = useState<SessionDetail | null>(null);
   const [detailLoading, setDetailLoading] = useState(false);
   const [deleting, setDeleting] = useState(false);
+  const [exporting, setExporting] = useState(false);
 
   const [error, setError] = useState<string | null>(null);
 
@@ -123,10 +127,29 @@ export default function StatsPage() {
       setDetailItem(null);
       setDetailSession(null);
       await refreshAll();
+      toast.success("Workout log deleted");
     } catch (err: unknown) {
-      setError(err instanceof Error ? err.message : "Could not delete the log");
+      const message = err instanceof Error ? err.message : "Could not delete the log";
+      setError(message);
+      toast.error(message);
     } finally {
       setDeleting(false);
+    }
+  };
+
+  const handleExport = async () => {
+    setExporting(true);
+    try {
+      const snapshot = await getExportSnapshot();
+      downloadJson(backupFilename(), snapshot);
+      haptic(15);
+      toast.success("Backup downloaded");
+    } catch (err: unknown) {
+      const message = err instanceof Error ? err.message : "Could not export your data";
+      setError(message);
+      toast.error(message);
+    } finally {
+      setExporting(false);
     }
   };
 
@@ -156,6 +179,16 @@ export default function StatsPage() {
             {summary ? `${summary.streakWeeks} week streak · ${summary.activeDaysThisWeek}/7 active days` : "Your training at a glance"}
           </p>
         </div>
+        <button
+          type="button"
+          onClick={() => void handleExport()}
+          disabled={exporting}
+          aria-label="Export data as JSON"
+          title="Export Data (JSON)"
+          className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-surface-muted text-text-muted disabled:opacity-60"
+        >
+          {exporting ? <Loader2 size={18} className="animate-spin" /> : <Download size={18} />}
+        </button>
       </header>
 
       {error && <p className="mb-3 rounded-xl bg-red-500/10 px-3 py-2 text-xs text-red-400">{error}</p>}
@@ -173,7 +206,7 @@ export default function StatsPage() {
               type="button"
               onClick={() => setRange(option.key)}
               aria-pressed={range === option.key}
-              className={`min-h-10 rounded-lg text-[11px] font-semibold transition-colors ${
+              className={`min-h-11 rounded-lg text-[11px] font-semibold transition-colors ${
                 range === option.key ? "bg-accent text-surface" : "text-text-muted"
               }`}
             >

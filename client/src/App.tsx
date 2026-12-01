@@ -3,6 +3,7 @@ import { BarChart3, Dumbbell } from "lucide-react";
 import WorkoutPage from "./pages/WorkoutPage";
 import ExerciseModePage from "./pages/ExerciseModePage";
 import StatsPage from "./pages/StatsPage";
+import Toaster from "./components/Toaster";
 
 const NAV_ITEMS = [
   { to: "/", label: "Workout", icon: Dumbbell },
@@ -15,6 +16,7 @@ export default function App() {
 
   return (
     <div className="mx-auto flex min-h-dvh w-full max-w-md flex-col bg-surface text-text-primary">
+      <Toaster />
       <main className={isExerciseMode ? "flex-1" : "flex-1 pb-24"}>
         <Routes>
           <Route path="/" element={<WorkoutPage />} />

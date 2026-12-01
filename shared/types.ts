@@ -282,3 +282,50 @@ export interface HistoryResponse {
   limit: number;
   offset: number;
 }
+
+// --- Export / backup ------------------------------------------------------
+
+export interface ExportRoutineExercise {
+  exerciseSlug: string | null;
+  exerciseId: number;
+  position: number;
+  targetSets: number;
+  targetReps: number | null;
+  targetDurationSec: number | null;
+  restSec: number;
+}
+
+export interface ExportRoutine extends Routine {
+  exercises: ExportRoutineExercise[];
+}
+
+export interface ExportSessionSet {
+  exerciseSlug: string | null;
+  exerciseId: number;
+  exerciseOrder: number;
+  setNumber: number;
+  weightKg: number;
+  reps: number;
+  durationSec: number;
+  isCompleted: boolean;
+  completedAt: number | null;
+}
+
+export interface ExportSession extends WorkoutSession {
+  sets: ExportSessionSet[];
+}
+
+export interface ExportSnapshot {
+  app: string;
+  schemaVersion: number;
+  exportedAt: string;
+  counts: {
+    routines: number;
+    sessions: number;
+    sets: number;
+    exercises: number;
+  };
+  exercises: Exercise[];
+  routines: ExportRoutine[];
+  sessions: ExportSession[];
+}

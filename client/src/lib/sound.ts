@@ -108,6 +108,11 @@ function vibrate(pattern: number | number[]): void {
   }
 }
 
+/** Subtle haptic tick for key toggles (set done, mute, saves). */
+export function haptic(ms = 15): void {
+  vibrate(ms);
+}
+
 /** Crisp rising double-tone when a set is checked off. */
 export function playSetDone(): void {
   playNotes([

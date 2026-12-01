@@ -113,7 +113,7 @@ export default function ExercisePickerModal({ open, exercises, initialSelectedId
             key={chip.key}
             type="button"
             onClick={() => setEquipment(chip.key)}
-            className={`min-h-9 rounded-full px-3 text-[11px] font-medium transition-colors ${
+            className={`min-h-11 rounded-full px-3 text-[11px] font-medium transition-colors ${
               equipment === chip.key ? "bg-accent/20 text-accent ring-1 ring-accent/40" : "bg-surface-muted text-text-muted"
             }`}
           >

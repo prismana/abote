@@ -26,14 +26,14 @@ export default function WorkoutCalendar({ year, month, days, selectedDate, onSel
         <button
           type="button"
           onClick={onToday}
-          className="min-h-9 rounded-lg bg-surface-muted px-2.5 text-[11px] font-semibold text-text-muted"
+          className="min-h-11 rounded-lg bg-surface-muted px-3 text-[11px] font-semibold text-text-muted"
         >
           Today
         </button>
         <button
           type="button"
           onClick={() => onChangeMonth(-1)}
-          className="flex size-9 items-center justify-center rounded-lg bg-surface-muted text-text-muted"
+          className="flex size-11 items-center justify-center rounded-lg bg-surface-muted text-text-muted"
           aria-label="Previous month"
         >
           <ChevronLeft size={16} />
@@ -41,7 +41,7 @@ export default function WorkoutCalendar({ year, month, days, selectedDate, onSel
         <button
           type="button"
           onClick={() => onChangeMonth(1)}
-          className="flex size-9 items-center justify-center rounded-lg bg-surface-muted text-text-muted"
+          className="flex size-11 items-center justify-center rounded-lg bg-surface-muted text-text-muted"
           aria-label="Next month"
         >
           <ChevronRight size={16} />
@@ -69,7 +69,7 @@ export default function WorkoutCalendar({ year, month, days, selectedDate, onSel
               onClick={() => onSelectDate(isSelected ? null : (cell.date ?? null))}
               aria-pressed={isSelected}
               aria-label={`${cell.date}${entry ? ` — ${entry.sessionIds.length} workout${entry.sessionIds.length > 1 ? "s" : ""}` : ""}`}
-              className={`relative flex aspect-square min-h-9 flex-col items-center justify-center rounded-lg text-[12px] tabular-nums transition-colors ${
+              className={`relative flex aspect-square min-h-11 flex-col items-center justify-center rounded-lg text-[12px] tabular-nums transition-colors ${
                 isSelected
                   ? "bg-accent text-surface"
                   : entry
@@ -101,7 +101,7 @@ export default function WorkoutCalendar({ year, month, days, selectedDate, onSel
           <button
             type="button"
             onClick={() => onSelectDate(null)}
-            className="min-h-9 shrink-0 rounded-lg bg-surface-muted px-2.5 text-[11px] font-semibold text-accent"
+            className="min-h-11 shrink-0 rounded-lg bg-surface-muted px-3 text-[11px] font-semibold text-accent"
           >
             Clear date filter
           </button>

@@ -5,7 +5,7 @@
 - [x] Step 3: Workout Page & Custom Routine Builder (`step3-workout-page.md`)
 - [x] Step 4: Exercise Mode, Timers & Audio Cues (`step4-exercise-mode.md`)
 - [x] Step 5: Stats Dashboard, Calendar & History (`step5-stats-page.md`)
-- [ ] Step 6: Mobile UX Polish, PWA & JSON Backup (`step6-mobile-pwa-polish.md`)
+- [x] Step 6: Mobile UX Polish, PWA & JSON Backup (`step6-mobile-pwa-polish.md`)
 - [ ] Step 7: Docs, PIN Upscale Guide & Docker/VPS Deployment (`step7-docs-and-deploy.md`)
 
 ## Log
@@ -101,5 +101,26 @@ Verification:
 - Stats UI suite (23 checks): tiles update across ranges (4 → 3 → 5 workouts), calendar dot counts, date filter narrows the feed and clears, month prev/Today, detail sheet set-by-set + best + notes, delete log refreshes totals, empty state CTA → `/` — all PASS
 - `bun run typecheck` + `bun run build` — PASS
 - Note: an invalid `date` (e.g. 2026-13-01) initially returned 200 because `new Date(Date.UTC(2026,12,1))` rolls over; now rejected with 400 after validating month/day and round-tripping the date.
+
+### Step 6 — DONE (2026-12-01)
+
+Files created/modified:
+- `client/public/manifest.webmanifest`, `client/public/sw.js`, `client/public/icons/*` (192, 512, maskable 512, apple-touch 180, 32px favicon — generated with Pillow)
+- `client/index.html` — manifest + icon links, `viewport-fit=cover`, `interactive-widget=resizes-content`, apple meta tags
+- `client/src/main.tsx` — ErrorBoundary wrapper + production-only SW registration
+- `client/src/components/ErrorBoundary.tsx`, `Toaster.tsx`
+- `client/src/lib/toast.ts`, `client/src/lib/download.ts`
+- `server/routes/export.ts` + `/api/export` mount
+- `server/index.ts` — exact content types for manifest/SW (no-cache) and real-file static serving before SPA fallback
+- `client/src/lib/api.ts` — 401 → `/unlock` hook behind `PIN_MODE_ENABLED` (off), `getExportSnapshot`
+- Tap targets raised to >= 44px (calendar arrows/Today/day cells/chips, picker equipment chips, editor reorder buttons, Add/Remove Set, range toggle, clear-filter chips); haptics on set done / mute / save / export; toasts on routine save+duplicate+delete, workout finished, workout discarded, log deleted, backup downloaded, sync failure
+- Stats header now has an Export Data (JSON) button
+
+Verification:
+- Export suite (13 checks): 200 + JSON + `workout-backup-YYYY-MM-DD.json` filename, counts match content, 54 exercises, custom routine with exercise slugs, session with set rows — all PASS
+- PWA/toast suite (24 checks): manifest fields and all icons served 200 with correct MIME, SW caches shell + keeps `/api/*` network-first, built HTML meta links, no control under 44px in source, export button hits `/api/export` and toasts, delete log toasts and auto-dismisses — all PASS
+- PIN readiness on a second port (APP_PIN=1234): `/api/health` → `authMode:"pin"`, `/api/exercises` 401 without PIN, 200 with `x-app-pin`, 200 with `app_pin` cookie, `/api/auth/*` bypasses the guard, SPA still 200
+- `bun run typecheck` + `bun run build` — PASS
+- No real browser on this host, so Lighthouse/375px layout is verified structurally (manifest+icons served correctly, no fixed widths, dvh sheets, no <44px controls), not by pixel rendering
 
 

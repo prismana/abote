@@ -13,7 +13,8 @@ import {
 } from "../lib/api";
 import RoutineCard from "../components/RoutineCard";
 import RoutineEditorModal from "../components/RoutineEditorModal";
-import { unlockAudio } from "../lib/sound";
+import { haptic, unlockAudio } from "../lib/sound";
+import { toast } from "../lib/toast";
 
 export default function WorkoutPage() {
   const navigate = useNavigate();
@@ -80,8 +81,11 @@ export default function WorkoutPage() {
     try {
       await duplicateRoutine(routine.id);
       await load();
+      toast.success("Routine duplicated");
     } catch (err: unknown) {
-      setError(err instanceof Error ? err.message : "Could not duplicate this routine");
+      const message = err instanceof Error ? err.message : "Could not duplicate this routine";
+      setError(message);
+      toast.error(message);
     }
   };
 
@@ -90,8 +94,11 @@ export default function WorkoutPage() {
     try {
       await deleteRoutine(routine.id);
       await load();
+      toast.success("Routine deleted");
     } catch (err: unknown) {
-      setError(err instanceof Error ? err.message : "Could not delete this routine");
+      const message = err instanceof Error ? err.message : "Could not delete this routine";
+      setError(message);
+      toast.error(message);
     }
   };
 
@@ -219,6 +226,8 @@ export default function WorkoutPage() {
         onSaved={() => {
           setEditorOpen(false);
           setEditing(null);
+          haptic(20);
+          toast.success("Routine saved");
           void load();
         }}
       />
