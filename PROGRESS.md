@@ -2,7 +2,7 @@
 
 - [x] Step 1: Project Setup & Architecture (`step1-setup.md`)
 - [x] Step 2: Database Schema & Exercise Seeding (`step2-database-and-seed.md`)
-- [ ] Step 3: Workout Page & Custom Routine Builder (`step3-workout-page.md`)
+- [x] Step 3: Workout Page & Custom Routine Builder (`step3-workout-page.md`)
 - [ ] Step 4: Exercise Mode, Timers & Audio Cues (`step4-exercise-mode.md`)
 - [ ] Step 5: Stats Dashboard, Calendar & History (`step5-stats-page.md`)
 - [ ] Step 6: Mobile UX Polish, PWA & JSON Backup (`step6-mobile-pwa-polish.md`)
@@ -50,3 +50,22 @@ Verification:
 - `bun run typecheck` — 0 errors
 
 Spec note: the step-2 list places Push-Ups (diff 2) after Overhead Press (diff 3), and the legs preset places Standing Calf Raise DB (diff 2) after Romanian Deadlift (diff 3). Both conflict with the "strict Easy -> Hard" rule; kept all exercises/difficulties, reordered so difficulty never decreases.
+
+### Step 3 — DONE (2026-12-01)
+
+Files created/modified:
+- `server/routes/exercises.ts` — `GET /api/exercises` with category/equipment/search filters, always Easy -> Hard
+- `server/routes/routines.ts` — list (counts + preview), detail, POST, PUT, DELETE, POST /:id/duplicate; presets are read-only (403)
+- `server/routes/sessions.ts` — `POST /api/sessions` (starts a workout, only one in_progress at a time), `GET /api/sessions/active`
+- `shared/types.ts` — RoutineSummary/RoutineDetail/RoutineExerciseInput/CreateRoutineInput/ActiveSessionResponse
+- `client/src/lib/api.ts` — typed wrappers (put, routines, exercises, sessions)
+- `client/src/lib/labels.ts` — category/difficulty/equipment labels
+- `client/src/components/Sheet.tsx`, `RoutineCard.tsx`, `ExercisePickerModal.tsx`, `RoutineEditorModal.tsx`
+- `client/src/pages/WorkoutPage.tsx` — header + New Routine, resume banner, My Routines / Preset Routines, start/edit/duplicate/delete
+
+Verification:
+- API smoke suite (33 checks): exercises filters + 54 count, routine list/detail ordering, create mixed DB+BW+timed routine, update/reorder, duplicate, delete, preset guards, session start/active — all PASS
+- UI smoke suite (40 checks, happy-dom rendering the production bundle at 375x812 against the live API): preset cards, editor, picker (search + category + equipment), save, reload persistence, edit/rename, duplicate, delete confirm/cancel, Start Routine -> `/exercise/:id`, nav hidden — all PASS
+- `bun run typecheck` + `bun run build` — PASS
+- Browser binary unavailable on this host (libnspr4 missing), so the 375px no-overflow criterion is verified structurally (no fixed widths, `overflow-x-auto` only on the picker tab strip), not by real layout
+

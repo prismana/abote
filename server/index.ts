@@ -6,6 +6,9 @@ import { env, isProduction, CLIENT_DIST } from "./env";
 import { initDatabase } from "./db/init";
 import { authGuard } from "./middleware/auth";
 import { healthRoute } from "./routes/health";
+import { exercisesRoute } from "./routes/exercises";
+import { routinesRoute } from "./routes/routines";
+import { sessionsRoute } from "./routes/sessions";
 
 // Create data/, apply migrations, seed the exercise library when empty.
 initDatabase();
@@ -21,6 +24,9 @@ app.use("/api/*", authGuard);
 
 // --- API routes -----------------------------------------------------------
 app.route("/api/health", healthRoute);
+app.route("/api/exercises", exercisesRoute);
+app.route("/api/routines", routinesRoute);
+app.route("/api/sessions", sessionsRoute);
 
 // Unknown API routes must never fall through to the SPA.
 app.all("/api/*", (c) => c.json({ error: "not_found", message: `No API route for ${c.req.path}` }, 404));

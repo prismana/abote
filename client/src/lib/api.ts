@@ -1,4 +1,14 @@
-import type { ApiErrorBody, HealthResponse } from "@shared/types";
+import type {
+  ActiveSessionResponse,
+  ApiErrorBody,
+  CreateRoutineInput,
+  Exercise,
+  HealthResponse,
+  RoutineDetail,
+  RoutineSummary,
+  UpdateRoutineInput,
+  WorkoutSession,
+} from "@shared/types";
 
 const API_BASE = "/api";
 
@@ -47,9 +57,9 @@ export const api = {
       body: body === undefined ? undefined : JSON.stringify(body),
     });
   },
-  patch<T>(path: string, body?: unknown): Promise<T> {
+  put<T>(path: string, body?: unknown): Promise<T> {
     return request<T>(path, {
-      method: "PATCH",
+      method: "PUT",
       body: body === undefined ? undefined : JSON.stringify(body),
     });
   },
@@ -60,4 +70,51 @@ export const api = {
 
 export function getHealth(): Promise<HealthResponse> {
   return api.get<HealthResponse>("/health");
+}
+
+export interface ExerciseQuery {
+  category?: string;
+  equipment?: string;
+  search?: string;
+}
+
+export function getExercises(query: ExerciseQuery = {}): Promise<{ exercises: Exercise[] }> {
+  const params = new URLSearchParams();
+  if (query.category) params.set("category", query.category);
+  if (query.equipment) params.set("equipment", query.equipment);
+  if (query.search) params.set("search", query.search);
+  const suffix = params.toString();
+  return api.get<{ exercises: Exercise[] }>(`/exercises${suffix ? `?${suffix}` : ""}`);
+}
+
+export function getRoutines(): Promise<{ routines: RoutineSummary[] }> {
+  return api.get<{ routines: RoutineSummary[] }>("/routines");
+}
+
+export function getRoutine(id: number): Promise<{ routine: RoutineDetail }> {
+  return api.get<{ routine: RoutineDetail }>(`/routines/${id}`);
+}
+
+export function createRoutine(input: CreateRoutineInput): Promise<{ routine: RoutineDetail }> {
+  return api.post<{ routine: RoutineDetail }>("/routines", input);
+}
+
+export function updateRoutine(id: number, input: UpdateRoutineInput): Promise<{ routine: RoutineDetail }> {
+  return api.put<{ routine: RoutineDetail }>(`/routines/${id}`, input);
+}
+
+export function deleteRoutine(id: number): Promise<{ ok: boolean }> {
+  return api.delete<{ ok: boolean }>(`/routines/${id}`);
+}
+
+export function duplicateRoutine(id: number): Promise<{ routine: RoutineDetail }> {
+  return api.post<{ routine: RoutineDetail }>(`/routines/${id}/duplicate`);
+}
+
+export function getActiveSession(): Promise<ActiveSessionResponse> {
+  return api.get<ActiveSessionResponse>("/sessions/active");
+}
+
+export function startSession(routineId: number): Promise<{ session: WorkoutSession }> {
+  return api.post<{ session: WorkoutSession }>("/sessions", { routineId });
 }

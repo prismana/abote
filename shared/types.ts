@@ -116,3 +116,49 @@ export interface WorkoutSet {
   isCompleted: boolean;
   completedAt: number | null;
 }
+
+/** Compact exercise reference used inside routine previews. */
+export interface ExercisePreview {
+  exerciseId: number;
+  name: string;
+  difficultyRank: number;
+  equipment: Equipment;
+  trackingType: TrackingType;
+}
+
+/** GET /api/routines item. */
+export interface RoutineSummary extends Routine {
+  exerciseCount: number;
+  estimatedSets: number;
+  preview: ExercisePreview[];
+}
+
+/** GET /api/routines/:id and write responses. */
+export interface RoutineDetail extends Routine {
+  exercises: Array<RoutineExercise & { exercise: Exercise }>;
+}
+
+export interface RoutineExerciseInput {
+  exerciseId: number;
+  targetSets: number;
+  targetReps: number | null;
+  targetDurationSec: number | null;
+  restSec: number;
+}
+
+export interface CreateRoutineInput {
+  name: string;
+  description?: string | null;
+  defaultExerciseRestSec: number;
+  exercises: RoutineExerciseInput[];
+}
+
+export type UpdateRoutineInput = Partial<CreateRoutineInput>;
+
+export interface StartSessionInput {
+  routineId: number;
+}
+
+export interface ActiveSessionResponse {
+  session: WorkoutSession | null;
+}
